@@ -530,14 +530,22 @@ export function DocsApp() {
 
           <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-default)] pt-6 text-[12.5px] text-[var(--fg-muted)]">
             <span>{copy.footer.text}</span>
-            <a
-              href="https://github.com/yongjhih/coding-pages"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[var(--accent-fg)] hover:underline"
-            >
-              {copy.footer.repoLink}
-            </a>
+            <div className="flex items-center gap-4">
+              <a
+                href="./covpages/"
+                className="text-[var(--accent-fg)] hover:underline"
+              >
+                {locale === 'zh-TW' ? '測試覆蓋率報告 (covpages)' : 'Coverage Report (covpages)'}
+              </a>
+              <a
+                href="https://github.com/yongjhih/coding-pages"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--accent-fg)] hover:underline"
+              >
+                {copy.footer.repoLink}
+              </a>
+            </div>
           </footer>
         </main>
       </div>

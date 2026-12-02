@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -30,11 +32,36 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Typecheck & Test
-        run: npm run typecheck && npm test
+      - name: Typecheck & Test with Coverage
+        run: npm run typecheck && npm run test:coverage
 
-      - name: Build
+      - name: Build app & docs
         run: npm run build
+
+      - name: Restore covpages history cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/covpages-history
+          key: covpages-history-${{ github.run_id }}
+          restore-keys: |
+            covpages-history-
+
+      - name: Generate covpages coverage report
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          COVPAGES_MESSAGE: ${{ github.event.head_commit.message || 'Update coverage report' }}
+        run: |
+          mkdir -p dist/covpages .cache/covpages-history
+          if [ -f .cache/covpages-history/history.json ]; then
+            cp -R .cache/covpages-history/. dist/covpages/
+          else
+            curl -fsSL "https://yongjhih.github.io/coding-pages/covpages/history.json" -o dist/covpages/history.json || true
+            curl -fsSL "https://yongjhih.github.io/coding-pages/covpages/refs.json" -o dist/covpages/refs.json || true
+          fi
+          npm run covpages
+          rm -rf .cache/covpages-history/*
+          cp -R dist/covpages/. .cache/covpages-history/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
