@@ -1,8 +1,9 @@
 # coding-pages
 
-[English](README.md) | **繁體中文** · [立即開啟線上編輯器](https://yongjhih.github.io/coding-pages/) · [互動介紹頁與文件](https://yongjhih.github.io/coding-pages/docs.html) · [測試覆蓋率報告 (`covpages`)](https://yongjhih.github.io/coding-pages/covpages/)
+[English](README.md) | **繁體中文** · [立即開啟線上編輯器](https://yongjhih.github.io/coding-pages/) · [互動介紹頁與文件](https://yongjhih.github.io/coding-pages/docs.html) · [MCP Page](https://yongjhih.github.io/coding-pages/mcp.html) · [測試覆蓋率報告 (`covpages`)](https://yongjhih.github.io/coding-pages/covpages/)
 
 [![Coverage](https://yongjhih.github.io/coding-pages/covpages/badge.svg)](https://yongjhih.github.io/coding-pages/covpages/)
+[![MCP Pages: Connect](https://img.shields.io/badge/MCP%20Pages-Connect-238636?logo=github&logoColor=white)](https://yongjhih.github.io/ai-proxy/dashboard#add-url=https%3A%2F%2Fyongjhih.github.io%2Fcoding-pages%2Fmcp)
 [![Devcontainer](https://img.shields.io/badge/devcontainer-ready-blue.svg)](.devcontainer/README.md)
 
 專為 **GitHub Pages** 打造的零後端即時協作程式編輯器，採用 **GitHub Primer + shadcn/ui** 設計語言，內建 **端對端加密（AES-256-GCM）**、**ECDSA 簽章房主核准與 SAS 驗證碼**、**類 PyTogether 程式碼覆蓋繪圖與白板**、**IndexedDB 歷史工作階段記憶**、**Undo/Redo 與類 Git 編輯歷史（Diff 比對與還原）**、**選用 Vim 鍵位**、**離線壓縮快照連結**，以及 **JavaScript / TypeScript / Python (Pyodide Wasm) / Kotlin / Dart** 五種語言執行環境。

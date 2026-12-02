@@ -1,8 +1,9 @@
 # coding-pages
 
-**English** | [繁體中文](README.zh-TW.md) · [Live Coding Pad](https://yongjhih.github.io/coding-pages/) · [Guide & Docs](https://yongjhih.github.io/coding-pages/docs.html) · [Coverage Report (`covpages`)](https://yongjhih.github.io/coding-pages/covpages/)
+**English** | [繁體中文](README.zh-TW.md) · [Live Coding Pad](https://yongjhih.github.io/coding-pages/) · [Guide & Docs](https://yongjhih.github.io/coding-pages/docs.html) · [MCP Page](https://yongjhih.github.io/coding-pages/mcp.html) · [Coverage Report (`covpages`)](https://yongjhih.github.io/coding-pages/covpages/)
 
 [![Coverage](https://yongjhih.github.io/coding-pages/covpages/badge.svg)](https://yongjhih.github.io/coding-pages/covpages/)
+[![MCP Pages: Connect](https://img.shields.io/badge/MCP%20Pages-Connect-238636?logo=github&logoColor=white)](https://yongjhih.github.io/ai-proxy/dashboard#add-url=https%3A%2F%2Fyongjhih.github.io%2Fcoding-pages%2Fmcp)
 [![Devcontainer](https://img.shields.io/badge/devcontainer-ready-blue.svg)](.devcontainer/README.md)
 
 Serverless real-time collaborative coding pad built for **GitHub Pages** with **GitHub Primer + shadcn/ui**, featuring **end-to-end encryption (AES-256-GCM)**, **signed Host Approval (ECDSA + ECDH + SAS)**, **PyTogether-style Draw Over Code & Whiteboard**, **IndexedDB saved sessions**, **Undo/Redo + Git-like edit history with diff compare & restore**, **optional Vim keybindings**, **offline URL snapshots**, and **JavaScript / TypeScript / Python (Pyodide Wasm) / Kotlin / Dart** execution.
