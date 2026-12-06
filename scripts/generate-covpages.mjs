@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const CACHE_REPO = path.join(ROOT, '.cache', 'covpages');
+const COVPAGES_COMMIT = 'd62d8f45d065f64ef61990ad6b2ff922af1d6d72';
 const COVPAGES_BIN = process.env.COVPAGES_BIN || path.join(CACHE_REPO, 'bin', 'covpages.js');
 const INPUT_FILE = process.env.COVPAGES_INPUT || path.join(ROOT, 'coverage', 'lcov.info');
 const OUTPUT_DIR = process.env.COVPAGES_OUTPUT || path.join(ROOT, 'dist', 'covpages');
@@ -29,9 +30,14 @@ if (!fs.existsSync(INPUT_FILE)) {
 if (!fs.existsSync(COVPAGES_BIN)) {
   fs.mkdirSync(path.dirname(CACHE_REPO), { recursive: true });
   if (!fs.existsSync(path.join(CACHE_REPO, '.git'))) {
-    console.log('Cloning yongjhih/covpages into .cache/covpages...');
-    run('git', ['clone', '--depth', '1', 'https://github.com/yongjhih/covpages.git', CACHE_REPO]);
+    console.log(`Cloning yongjhih/covpages @ ${COVPAGES_COMMIT.slice(0, 10)} into .cache/covpages...`);
+    run('git', ['init', CACHE_REPO]);
+    run('git', ['remote', 'add', 'origin', 'https://github.com/yongjhih/covpages.git'], {
+      cwd: CACHE_REPO,
+    });
   }
+  run('git', ['fetch', '--depth', '1', 'origin', COVPAGES_COMMIT], { cwd: CACHE_REPO });
+  run('git', ['checkout', '--detach', COVPAGES_COMMIT], { cwd: CACHE_REPO });
   console.log('Installing and building covpages...');
   run('npm', ['ci'], { cwd: CACHE_REPO });
   run('npm', ['run', 'build'], { cwd: CACHE_REPO });
