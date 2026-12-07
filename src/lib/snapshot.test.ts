@@ -8,9 +8,13 @@ import {
   parseGistUrlFromSearch,
   parseHostFingerprintFromHash,
   parseKeyFromHash,
+  parseRoomFromLocation,
+  parseRoomFromPath,
   parseRoomFromSearch,
+  parseRoomFromUrl,
   parseSnapshotFromHash,
   parseSyncModeFromSearch,
+  resolveAppAssetUrl,
   sanitizeRoomId,
 } from './snapshot';
 
@@ -27,13 +31,14 @@ describe('snapshot encoding & URL helpers', () => {
     });
   });
 
-  it('builds and parses snapshot URLs without room parameter', () => {
+  it('builds and parses snapshot URLs without room path or query parameter', () => {
     const url = buildSnapshotUrl(
-      'https://yongjhih.github.io/coding-pages/?room=old-room',
+      'https://yongjhih.github.io/coding-pages/old-room?room=old-room',
       'python',
       'print(1 + 2)',
     );
     const parsedUrl = new URL(url);
+    expect(parsedUrl.pathname).toBe('/coding-pages/');
     expect(parsedUrl.searchParams.has('room')).toBe(false);
     expect(parsedUrl.hash.startsWith('#s=')).toBe(true);
 
@@ -62,25 +67,65 @@ describe('snapshot encoding & URL helpers', () => {
     expect(decodeSnapshot('A'.repeat(70_000))).toBeNull();
   });
 
-  it('sanitizes and parses room IDs safely', () => {
+  it('sanitizes and parses room IDs from both /<roomId> paths and legacy ?room= queries', () => {
     expect(sanitizeRoomId('  My Room! @# 01  ')).toBe('my-room-01');
     expect(parseRoomFromSearch('?room=Swift_Fox-42')).toBe('swift_fox-42');
     expect(parseRoomFromSearch('?foo=bar')).toBeNull();
+
+    // Path-based room URLs on GitHub Pages (/coding-pages/) and root domains (/)
+    expect(parseRoomFromPath('/coding-pages/amber-panda-7k3m9p')).toBe('amber-panda-7k3m9p');
+    expect(parseRoomFromPath('/coding-pages/amber-panda-7k3m9p/')).toBe('amber-panda-7k3m9p');
+    expect(parseRoomFromPath('/demo-room')).toBe('demo-room');
+    expect(parseRoomFromPath('/coding-pages/')).toBeNull();
+    expect(parseRoomFromPath('/')).toBeNull();
+    expect(parseRoomFromPath('/coding-pages/index.html')).toBeNull();
+    expect(parseRoomFromPath('/coding-pages/docs.html')).toBeNull();
+    expect(parseRoomFromPath('/coding-pages/mcp.html')).toBeNull();
+    expect(parseRoomFromPath('/coding-pages/covpages')).toBeNull();
+    expect(parseRoomFromPath('/coding-pages/assets/main.js')).toBeNull();
+
+    // Legacy ?room= query takes precedence and converts cleanly to path
+    expect(
+      parseRoomFromLocation('/coding-pages/', '?room=legacy-room-123'),
+    ).toBe('legacy-room-123');
+    expect(
+      parseRoomFromUrl('https://yongjhih.github.io/coding-pages/amber-panda-7k3m9p#k=abc'),
+    ).toBe('amber-panda-7k3m9p');
+    expect(
+      parseRoomFromUrl('https://yongjhih.github.io/coding-pages/?room=amber-panda-7k3m9p'),
+    ).toBe('amber-panda-7k3m9p');
+
+    // Root static asset URLs resolve cleanly from nested room paths
+    expect(
+      resolveAppAssetUrl('docs.html', 'https://yongjhih.github.io/coding-pages/demo-room/'),
+    ).toBe('/coding-pages/docs.html');
+    expect(resolveAppAssetUrl('mcp.html', 'http://localhost:5173/demo-room')).toBe('/mcp.html');
   });
 
-  it('builds clean room URLs for E2EE link (#k=) and signed Host Approval (#h=) modes', () => {
+  it('builds clean path-based room URLs for E2EE link (#k=) and signed Host Approval (#h=) modes', () => {
     const bare = buildRoomUrl('https://yongjhih.github.io/coding-pages/#s=abc', 'demo-room');
-    expect(bare).toBe('https://yongjhih.github.io/coding-pages/?room=demo-room');
+    expect(bare).toBe('https://yongjhih.github.io/coding-pages/demo-room');
+
+    // Legacy ?room= base URL is automatically converted to clean path URL
+    const converted = buildRoomUrl(
+      'https://yongjhih.github.io/coding-pages/?room=old-room',
+      'demo-room',
+    );
+    expect(converted).toBe('https://yongjhih.github.io/coding-pages/demo-room');
+
+    // Root domain / localhost base URL
+    const local = buildRoomUrl('http://localhost:5173/old-room', 'demo-room');
+    expect(local).toBe('http://localhost:5173/demo-room');
 
     const sampleKey = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
     const e2ee = buildRoomUrl('https://yongjhih.github.io/coding-pages/?access=approval', 'demo-room', {
       keyB64: sampleKey,
       accessMode: 'e2ee-link',
     });
-    expect(e2ee).toBe(`https://yongjhih.github.io/coding-pages/?room=demo-room#k=${sampleKey}`);
+    expect(e2ee).toBe(`https://yongjhih.github.io/coding-pages/demo-room#k=${sampleKey}`);
     expect(parseKeyFromHash(`#k=${sampleKey}`)).toBe(sampleKey);
     expect(parseKeyFromHash('#k=short')).toBeNull();
-    expect(parseAccessModeFromSearch('?room=demo-room')).toBe('e2ee-link');
+    expect(parseAccessModeFromSearch('')).toBe('e2ee-link');
 
     const sampleHostFp = 'BBBBBBBBBBBBBBBBBBBBBB';
     const approval = buildRoomUrl(e2ee, 'demo-room', {
@@ -89,20 +134,20 @@ describe('snapshot encoding & URL helpers', () => {
       accessMode: 'approval',
     });
     expect(approval).toBe(
-      `https://yongjhih.github.io/coding-pages/?room=demo-room&access=approval#h=${sampleHostFp}`,
+      `https://yongjhih.github.io/coding-pages/demo-room?access=approval#h=${sampleHostFp}`,
     );
     expect(parseHostFingerprintFromHash(`#h=${sampleHostFp}`)).toBe(sampleHostFp);
     expect(parseHostFingerprintFromHash('#h=bad')).toBeNull();
-    expect(parseAccessModeFromSearch('?room=demo-room&access=approval')).toBe('approval');
+    expect(parseAccessModeFromSearch('?access=approval')).toBe('approval');
 
     const viewOnly = buildRoomUrl(e2ee, 'demo-room', {
       keyB64: sampleKey,
       accessMode: 'e2ee-view',
     });
     expect(viewOnly).toBe(
-      `https://yongjhih.github.io/coding-pages/?room=demo-room&access=view#k=${sampleKey}`,
+      `https://yongjhih.github.io/coding-pages/demo-room?access=view#k=${sampleKey}`,
     );
-    expect(parseAccessModeFromSearch('?room=demo-room&access=view')).toBe('e2ee-view');
+    expect(parseAccessModeFromSearch('?access=view')).toBe('e2ee-view');
   });
 
   it('defaults sync mode to p2p, supports ?sync=mqtt, and round-trips ?gist-url= query param', () => {
