@@ -8,3 +8,5 @@ covpages-dist
 .cache
 .impeccable/review/
 .impeccable/config.local.json
+test-results
+playwright-report
